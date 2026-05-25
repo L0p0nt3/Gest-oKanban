@@ -1,0 +1,21 @@
+# Dependências
+node_modules/
+
+# Banco de dados (dados locais)
+backend/data/*.db
+
+# Uploads (arquivos enviados pelos usuários)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Variáveis de ambiente
+.env
+.env.local
