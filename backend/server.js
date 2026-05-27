@@ -3,7 +3,6 @@ const cors    = require('cors');
 const path    = require('path');
 const multer  = require('multer');
 const fs      = require('fs');
-const { seedIfEmpty } = require('./database');
 
 const boardsRouter  = require('./routes/boards');
 const columnsRouter = require('./routes/columns');
@@ -19,7 +18,7 @@ const UPLOADS_DIR = path.join(__dirname, 'uploads');
 if (!fs.existsSync(UPLOADS_DIR)) fs.mkdirSync(UPLOADS_DIR, { recursive: true });
 
 // ============================================================
-// Multer — image upload config
+// Multer — file upload config
 // ============================================================
 const ALLOWED_MIMETYPES = [
   'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
@@ -40,7 +39,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({
   storage,
-  limits: { fileSize: 20 * 1024 * 1024 }, // 20 MB max
+  limits: { fileSize: 20 * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     if (ALLOWED_MIMETYPES.includes(file.mimetype)) cb(null, true);
     else cb(new Error('Tipo não suportado. Use JPEG, PNG, PDF, Excel (.xlsx/.xls) ou CSV.'));
@@ -52,23 +51,17 @@ const upload = multer({
 // ============================================================
 app.use(cors());
 app.use(express.json());
-
-// Serve frontend
 app.use(express.static(path.join(__dirname, '../frontend')));
-
-// Serve uploaded images
 app.use('/uploads', express.static(UPLOADS_DIR));
 
 // ============================================================
-// Upload endpoint
+// Upload endpoints
 // ============================================================
 app.post('/api/upload', upload.single('image'), (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'Nenhum arquivo enviado' });
-  const url = `/uploads/${req.file.filename}`;
-  res.json({ url, filename: req.file.filename });
+  res.json({ url: `/uploads/${req.file.filename}`, filename: req.file.filename });
 });
 
-// Delete uploaded image
 app.delete('/api/upload/:filename', (req, res) => {
   try {
     const filePath = path.join(UPLOADS_DIR, req.params.filename);
@@ -88,14 +81,12 @@ app.use('/api/tasks',   tasksRouter);
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 
-// Multer error handler
 app.use((err, req, res, next) => {
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ error: 'Arquivo muito grande (máx. 20 MB)' });
   if (err.message) return res.status(400).json({ error: err.message });
   next(err);
 });
 
-// SPA fallback
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, '../frontend/index.html'));
 });
@@ -103,17 +94,12 @@ app.get('*', (req, res) => {
 // ============================================================
 // Start Server
 // ============================================================
-seedIfEmpty().then(() => {
-  app.listen(PORT, () => {
-    console.log('\n╔════════════════════════════════════════╗');
-    console.log('║       🚀  KanbanFlow Backend           ║');
-    console.log('╠════════════════════════════════════════╣');
-    console.log(`║  Servidor: http://localhost:${PORT}       ║`);
-    console.log('║  Banco:    ./data/*.db  (NeDB local)   ║');
-    console.log('║  Uploads:  ./uploads/                  ║');
-    console.log('╚════════════════════════════════════════╝\n');
-  });
-}).catch(err => {
-  console.error('❌ Erro ao iniciar:', err);
-  process.exit(1);
+app.listen(PORT, () => {
+  console.log('\n╔════════════════════════════════════════╗');
+  console.log('║       🚀  Gestão — Backend             ║');
+  console.log('╠════════════════════════════════════════╣');
+  console.log(`║  Servidor: http://localhost:${PORT}       ║`);
+  console.log('║  Banco:    ./data/*.db  (NeDB local)   ║');
+  console.log('║  Uploads:  ./uploads/                  ║');
+  console.log('╚════════════════════════════════════════╝\n');
 });

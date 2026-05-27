@@ -577,7 +577,7 @@ body::before {
 .kanban-column {
   width: var(--card-w);
   min-width: var(--card-w);
-  max-height: calc(100vh - var(--topbar-h) - 44px);
+  height: calc(100vh - var(--topbar-h) - 44px);
   display: flex;
   flex-direction: column;
   background: var(--bg-secondary);
@@ -693,6 +693,7 @@ body::before {
   position: relative;
   overflow: hidden;
   animation: cardIn 0.2s ease;
+  flex-shrink: 0;
 }
 
 @keyframes cardIn {
